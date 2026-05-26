@@ -133,6 +133,19 @@ class SPRITE_OT_export(bpy.types.Operator):
         scene.render.filepath = self._orig.get('path', '')
         context.window_manager.event_timer_remove(self._timer)
 
+class SPRITE_OT_confirm(bpy.types.Operator):
+    bl_idname      = "render.sprite_sheet_confirm"
+    bl_label       = "Export Sprite Sheet"
+    bl_description = "Renders every frame and stitches into a sprite sheet"
+
+    def invoke(self, context, event):
+        # shows OK btn and wait
+        return context.window_manager.invoke_confirm(self, event)
+
+    def execute(self, context):
+        bpy.ops.render.sprite_sheet_native('INVOKE_DEFAULT')
+        return {'FINISHED'}
+
 class SPRITE_PT_panel(bpy.types.Panel):
     bl_label = "Sprite Sheet Exporter"
     bl_idname = "SPRITE_PT_panel_native"
@@ -141,13 +154,13 @@ class SPRITE_PT_panel(bpy.types.Panel):
     bl_category = 'Sprite Export'
 
     def draw(self, context):
-        self.layout.operator("render.sprite_sheet_native", icon='RENDER_ANIMATION')
+        self.layout.operator("render.sprite_sheet_confirm", icon='RENDER_ANIMATION')
 
 def add_render_menu_button(self, context):
     self.layout.separator()
-    self.layout.operator("render.sprite_sheet_native", icon='IMAGE_DATA')
+    self.layout.operator("render.sprite_sheet_confirm", icon='IMAGE_DATA')
 
-classes = (SPRITE_OT_export, SPRITE_PT_panel)
+classes = (SPRITE_OT_export, SPRITE_OT_confirm, SPRITE_PT_panel)
 
 def register():
     for cls in classes:
