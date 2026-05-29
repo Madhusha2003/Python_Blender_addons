@@ -11,9 +11,24 @@ import bpy
 import os
 import shutil
 
+def get_squarest_columns(x):
+    if x <= 0:
+        return 0
+    
+    sqrt_val = x ** 0.5
+    int_val = int(sqrt_val)
+    
+    if sqrt_val > int_val:
+        return int_val + 1
+    return int_val
+
 def stitch_frames_into_sheet(frame_paths, output_path, columns=8):
     if not frame_paths:
         return
+    if len(frame_paths) <= 12:
+        columns = 4
+    elif len(frame_paths) >= 40:
+        columns = get_squarest_columns(len(frame_paths))
 
     # Get individual frame dimensions
     sample_image = bpy.data.images.load(frame_paths[0])
@@ -38,7 +53,9 @@ def stitch_frames_into_sheet(frame_paths, output_path, columns=8):
 
         col = frame_index % num_cols
         # Invert row index because Blender places (0,0) at the bottom-left
-        row = (total_frames - 1 - frame_index) // num_cols
+        normal_row = frame_index // num_cols
+        # 2. Correctly invert it against the grid height so the top row ends up at the canvas ceiling
+        row = (num_rows - 1) - normal_row
 
         cell_x = col * frame_width
         cell_y = row * frame_height
